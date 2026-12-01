@@ -1,0 +1,97 @@
+---
+import { site } from '../data/site';
+
+const path = Astro.url.pathname;
+const onWork = path.startsWith('/work/');
+---
+
+<header class="site-header" data-header>
+  <a class="brand roll-link" href="/" aria-label={`AS, ${site.name}, home`}>
+    <span>AS</span><span aria-hidden="true">AS</span>
+  </a>
+  <p class="header-role">Creative engineer<br />Vadodara, India</p>
+  <nav class="desktop-nav" aria-label="Primary navigation">
+    <a class="nav-link" href="/#work" aria-current={onWork ? 'page' : undefined}>Work</a>
+    <a class="nav-link" href="/#about">About</a>
+    <a class="nav-link" href="/#contact">Contact</a>
+  </nav>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
+    <span>Menu</span><span class="menu-toggle__node" aria-hidden="true"></span>
+  </button>
+</header>
+
+<nav id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation" hidden>
+  <div class="mobile-menu__meta">
+    <span>Route index</span><span>{site.coordinates}</span>
+  </div>
+  <div class="mobile-menu__links">
+    <a href="/">Home <span>00</span></a>
+    <a href="/#work">Work <span>01</span></a>
+    <a href="/#about">About <span>02</span></a>
+    <a href="/#contact">Contact <span>03</span></a>
+  </div>
+</nav>
+
+<script>
+  import { gsap } from 'gsap';
+  import { onPage, startScroll, stopScroll } from '../engine';
+
+  onPage(() => {
+    const button = document.querySelector<HTMLButtonElement>('.menu-toggle');
+    const menu = document.querySelector<HTMLElement>('#mobile-menu');
+    if (!button || !menu) return;
+
+    const links = [...menu.querySelectorAll<HTMLAnchorElement>('a')];
+    let open = false;
+    const setOpen = (next: boolean) => {
+      open = next;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) {
+        menu.hidden = false;
+        stopScroll();
+        gsap.fromTo(menu, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.72, ease: 'expo.inOut' });
+        gsap.fromTo(links, { yPercent: 110 }, { yPercent: 0, duration: 0.8, stagger: 0.05, ease: 'expo.out', delay: 0.18 });
+        links[0]?.focus();
+      } else {
+        startScroll();
+        gsap.to(menu, {
+          clipPath: 'inset(0 0 100% 0)',
+          duration: 0.62,
+          ease: 'expo.inOut',
+          onComplete: () => {
+            menu.hidden = true;
+            button.focus();
+          },
+        });
+      }
+    };
+
+    const click = () => setOpen(!open);
+    const keydown = (event: KeyboardEvent) => {
+      if (!open) return;
+      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Tab') return;
+      const stops = [button, ...links];
+      const index = stops.indexOf(document.activeElement as HTMLButtonElement | HTMLAnchorElement);
+      const next = event.shiftKey ? (index <= 0 ? stops.length - 1 : index - 1) : (index + 1) % stops.length;
+      event.preventDefault();
+      stops[next]?.focus();
+    };
+    const closeFromLink = () => {
+      open = false;
+      startScroll();
+      menu.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+    };
+
+    button.addEventListener('click', click);
+    document.addEventListener('keydown', keydown);
+    links.forEach((link) => link.addEventListener('click', closeFromLink));
+    return () => {
+      button.removeEventListener('click', click);
+      document.removeEventListener('keydown', keydown);
+      links.forEach((link) => link.removeEventListener('click', closeFromLink));
+      if (open) startScroll();
+    };
+  });
+</script>

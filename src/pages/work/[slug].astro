@@ -1,0 +1,103 @@
+---
+import Base from '../../layouts/Base.astro';
+import { nextProject, projects, site, type Project } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props { project: Project }
+const { project } = Astro.props;
+const next = nextProject(project.slug);
+const description = `${project.title}: ${project.summary}`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: project.title,
+  creator: { '@type': 'Person', name: site.name },
+  description: project.summary,
+  url: new URL(`/work/${project.slug}/`, site.url).href,
+};
+---
+
+<Base title={project.title} description={description} image={project.cover.src} pageType="work" schema={schema}>
+  <article class="case" style={`--project-accent: ${project.accent}`}>
+    <header class="case-hero">
+      <div class="case-hero__meta" data-reveal="fade" data-intro>
+        <span>{project.index} / 03</span>
+        <span>{project.type}</span>
+        <span>{project.status}</span>
+      </div>
+      <h1 data-split="chars" data-intro>{project.title}</h1>
+      <p class="case-hero__summary" data-split="lines" data-intro data-delay="0.12">{project.summary}</p>
+      <figure class="case-hero__media" data-reveal="clip" data-intro data-delay="0.08">
+        <img src={project.cover.src} width="800" height="600" alt={project.cover.alt} fetchpriority="high" data-critical />
+      </figure>
+      <div class="case-hero__route" aria-hidden="true"><span></span><i></i></div>
+    </header>
+
+    <section class="case-facts" aria-label="Project facts">
+      <div><span>Platform</span><p>{project.platform}</p></div>
+      <div><span>Status</span><p>{project.status}</p></div>
+      <div><span>Role</span><p>{project.roles.join(', ')}</p></div>
+      {project.external && <a href={project.external.href}>{project.external.label}<span aria-hidden="true">↗</span></a>}
+    </section>
+
+    <section class="case-story" aria-label={`${project.title} project story`}>
+      <div class="case-stage" data-case-stage data-state="0">
+        <div class="case-stage__screen">
+          <img src={project.cover.src} width="800" height="600" alt="" loading="lazy" />
+        </div>
+        <div class="case-stage__status">
+          <span>Signal state</span><strong>0<span data-stage-index>1</span></strong>
+        </div>
+        <div class="case-stage__trace" aria-hidden="true"><span></span></div>
+      </div>
+
+      <div class="case-chapters">
+        {project.chapters.map((chapter, index) => (
+          <section class="case-chapter" data-case-chapter>
+            <p class="kicker">{String(index + 1).padStart(2, '0')} / {chapter.label}</p>
+            <h2 data-split="lines">{chapter.heading}</h2>
+            <p>{chapter.text}</p>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <a class="next-project" href={`/work/${next.slug}/`}>
+      <span class="kicker">Next system / {next.index}</span>
+      <strong>{next.title}</strong>
+      <span class="next-project__media" aria-hidden="true"><img src={next.cover.src} width="800" height="600" alt="" loading="lazy" /></span>
+      <span class="next-project__arrow" aria-hidden="true">↗</span>
+    </a>
+  </article>
+</Base>
+
+<script>
+  import { onPage } from '../../engine';
+
+  onPage(() => {
+    const stage = document.querySelector<HTMLElement>('[data-case-stage]');
+    const index = stage?.querySelector<HTMLElement>('[data-stage-index]');
+    const next = document.querySelector<HTMLElement>('.next-project');
+    if (!stage || !index) return;
+    const observer = new MutationObserver(() => {
+      index.textContent = String(Number(stage.dataset.state || 0) + 1);
+    });
+    const activateNext = () => next?.classList.add('is-interacting');
+    const deactivateNext = () => next?.classList.remove('is-interacting');
+    observer.observe(stage, { attributes: true, attributeFilter: ['data-state'] });
+    next?.addEventListener('pointerenter', activateNext);
+    next?.addEventListener('pointerleave', deactivateNext);
+    next?.addEventListener('focus', activateNext);
+    next?.addEventListener('blur', deactivateNext);
+    return () => {
+      observer.disconnect();
+      next?.removeEventListener('pointerenter', activateNext);
+      next?.removeEventListener('pointerleave', deactivateNext);
+      next?.removeEventListener('focus', activateNext);
+      next?.removeEventListener('blur', deactivateNext);
+    };
+  });
+</script>

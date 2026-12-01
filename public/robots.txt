@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://adarsh-shah.netlify.app/sitemap-index.xml

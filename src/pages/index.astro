@@ -1,0 +1,151 @@
+---
+import Base from '../layouts/Base.astro';
+import { projects, site } from '../data/site';
+---
+
+<Base pageType="home">
+  <section class="hero" data-signal-hero aria-labelledby="hero-title">
+    <div class="hero__grid" aria-hidden="true"></div>
+    <div class="hero__meta hero__meta--left" data-reveal="fade" data-intro>
+      <span>Portfolio / 2026</span>
+      <span>Available for selected work</span>
+    </div>
+    <div class="hero__meta hero__meta--right" data-reveal="fade" data-intro>
+      <span>{site.coordinates}</span>
+      <span>Local signal / IST</span>
+    </div>
+
+    <h1 id="hero-title" class="hero__title" aria-label="Adarsh Shah, creative engineer">
+      <span class="hero__word hero__word--first" data-split="chars" data-intro>Adarsh</span>
+      <span class="hero__word hero__word--last" data-split="chars" data-intro data-delay="0.08">Shah</span>
+    </h1>
+
+    <div class="hero__portrait" data-reveal="clip" data-intro data-delay="0.12">
+      <span class="hero__portrait-field" aria-hidden="true"></span>
+      <img
+        src="/images/hero_photo.png"
+        width="433"
+        height="577"
+        alt="Adarsh Shah looking down in a striped sweater"
+        fetchpriority="high"
+        data-critical
+      />
+    </div>
+
+    <p class="hero__statement" data-split="lines" data-intro data-delay="0.18">
+      I design and build web products, automation tools, and intelligent systems.
+    </p>
+
+    <div class="hero__signature" data-reveal="fade" data-intro data-delay="0.3">
+      <img src="/images/sign.png" width="434" height="574" alt="" />
+      <span>Signed in Vadodara</span>
+    </div>
+
+    <svg class="hero__route" viewBox="0 0 1000 360" role="img" aria-label="A live route linking Adarsh's signature to his work">
+      <path class="route-shadow" d="M68 292 C210 286 236 170 374 177 S548 326 692 210 S846 82 950 118" />
+      <path data-signal-path d="M68 292 C210 286 236 170 374 177 S548 326 692 210 S846 82 950 118" />
+      <circle data-signal-packet cx="68" cy="292" r="7" />
+    </svg>
+
+    <a class="hero__scroll route-link" href="#work">
+      <span class="route-link__node" aria-hidden="true"></span>
+      <span>Follow the signal</span>
+    </a>
+  </section>
+
+  <section id="work" class="work-section" aria-labelledby="work-title">
+    <div class="section-heading work-section__heading">
+      <p class="kicker">01 / Selected systems</p>
+      <h2 id="work-title" data-split="lines">Three ways of turning input into action.</h2>
+      <p>Each system has a different surface. The same concerns remain: clear state, useful feedback, and code that can be inspected.</p>
+    </div>
+
+    <div class="work-layout">
+      <div class="work-preview" aria-hidden="true" data-reveal="scale">
+        <div class="work-preview__route"><span></span></div>
+        {projects.map((project, index) => (
+          <figure class:list={['project-preview', { 'is-active': index === 0 }]} data-project-preview>
+            <img src={project.cover.src} width="800" height="600" alt="" loading={index === 0 ? 'eager' : 'lazy'} />
+            <figcaption><span>{project.index}</span><span>{project.status}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <ol class="project-index">
+        {projects.map((project, index) => (
+          <li class:list={['project-row', { 'is-signal': index === 0 }]} data-project-row>
+            <a href={`/work/${project.slug}/`}>
+              <span class="project-row__node" aria-hidden="true"></span>
+              <span class="project-row__index">{project.index}</span>
+              <span class="project-row__title">{project.title}</span>
+              <span class="project-row__meta">{project.platform}<br />{project.status}</span>
+              <span class="project-row__arrow" aria-hidden="true">↗</span>
+              <span class="project-row__thumb" aria-hidden="true">
+                <img src={project.cover.src} width="800" height="600" alt="" loading="lazy" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="about" class="about-section" aria-labelledby="about-title">
+    <figure class="about-portrait" data-reveal="clip">
+      <div class="about-portrait__image">
+        <img src="/images/pp.jpeg" width="960" height="1280" alt="Portrait of Adarsh Shah outdoors in Vadodara" loading="lazy" data-parallax="0.08" />
+      </div>
+      <figcaption><span>Identity / AS</span><span>{site.coordinates}</span></figcaption>
+    </figure>
+
+    <div class="about-copy">
+      <p class="kicker">02 / About</p>
+      <h2 id="about-title" data-split="lines">I like systems that show their thinking.</h2>
+      <p class="about-copy__lead" data-reveal="up">
+        I am a computer engineer and freelance developer based in Vadodara. Since 2024, I have been building full-stack applications, automation workflows, and interfaces that make technical state easier to understand.
+      </p>
+      <div class="about-facts" data-reveal="up">
+        <div><span>Practice</span><p>Freelance developer<br />2024 - present</p></div>
+        <div><span>Education</span><p>Bachelor of Computer Engineering<br />2021 - 2025</p></div>
+      </div>
+      <ul class="skill-list" aria-label="Technical skills">
+        {site.skills.map((skill) => <li>{skill}</li>)}
+      </ul>
+      <a class="action-link action-link--dark" href="/resume.pdf" download>
+        <span class="action-link__fill" aria-hidden="true"></span>
+        <span>Download CV</span><span aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="contact" class="contact-section" aria-labelledby="contact-title">
+    <div class="contact-section__intro">
+      <p class="kicker">03 / Contact</p>
+      <h2 id="contact-title" data-split="lines">Have a system worth building?</h2>
+      <p>Send the problem, the constraint, and what a useful result looks like. I will reply with the next practical step.</p>
+      <div class="contact-socials">
+        {site.socials.map((social) => <a href={social.href}>{social.label}<span aria-hidden="true">↗</span></a>)}
+      </div>
+    </div>
+
+    <form class="contact-form" action={site.formAction} method="POST">
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="message">What are we building?</label>
+        <textarea id="message" name="message" rows="4" required></textarea>
+      </div>
+      <button class="action-link action-link--light" type="submit">
+        <span class="action-link__fill" aria-hidden="true"></span>
+        <span>Start a brief</span><span aria-hidden="true">↗</span>
+      </button>
+    </form>
+
+  </section>
+</Base>

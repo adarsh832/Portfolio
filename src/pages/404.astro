@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Route unresolved" description="This route does not connect to the Adarsh Shah portfolio." pageType="404">
+  <section class="error-page" aria-labelledby="error-title">
+    <p class="kicker">Diagnostic / 404</p>
+    <h1 id="error-title" data-split="lines" data-intro>Route<br />unresolved.</h1>
+    <p>The signal reached an address that is not part of this system.</p>
+    <div class="error-route" aria-hidden="true"><span></span><i></i><span></span></div>
+    <a class="action-link action-link--dark" href="/">
+      <span class="action-link__fill" aria-hidden="true"></span>
+      <span>Return to signal</span><span aria-hidden="true">↗</span>
+    </a>
+  </section>
+</Base>
